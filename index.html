@@ -41,6 +41,10 @@
   --ease: cubic-bezier(.16,.84,.44,1);
   --maxw: 1180px;
   color-scheme: dark;
+    --glow-cyan: #00D9FF;
+  --glow-violet: #7C5CFC;
+  --glow-teal: #22D3A5;
+  --glow-amber: #FFB020;
 }
 html[data-theme="light"]{
   --bg:#F5F7FB;
@@ -341,10 +345,48 @@ header{
 ============================================================ */
 .glass{
   background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
-  backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+  /* backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); */
   transition:transform .35s var(--ease), border-color .35s var(--ease), box-shadow .35s var(--ease), background .35s var(--ease);
+  position:relative;
+  isolation:isolate;
+   overflow: hidden;
+   /* contain: paint; */
+  transform:translateZ(0);
+  will-change:transform;
 }
-.glass:hover{border-color:var(--border-strong); box-shadow:var(--shadow-glass); transform:translateY(-3px);}
+.glass:hover{border-color:var(--border-strong); overflow: hidden; box-shadow:var(--shadow-glass); transform:translateY(-3px) translateZ(0); z-index:2;}
+
+/* animated full-perimeter glow ring, revealed on hover */
+@property --glow-angle{
+  syntax:'<angle>';
+  inherits:false;
+  initial-value:0deg;
+}
+.glass::after{
+  content:'';
+  position:absolute; inset:0; border-radius:inherit;
+  padding:1.5px;
+  background:conic-gradient(from var(--glow-angle), var(--cyan), var(--violet), var(--teal), var(--amber), var(--cyan));
+  background:conic-gradient(from var(--glow-angle), var(--glow-cyan), var(--glow-violet), var(--glow-teal), var(--glow-amber), var(--glow-cyan));
+  -webkit-mask:linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;
+  mask-composite:exclude;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .45s var(--ease);
+}
+.glass:hover::after{
+  opacity:1;
+  animation:glowSweep 2.6s linear infinite;
+
+
+}
+@keyframes glowSweep{
+  to{ --glow-angle:360deg; }
+}
+@media (prefers-reduced-motion: reduce){
+  .glass:hover::after{animation:none;}
+}
 
 /* ============================================================
    EXPERIENCE
@@ -423,7 +465,7 @@ header{
 ============================================================ */
 .two-col{display:grid; grid-template-columns:1fr 1fr; gap:60px;}
 @media (max-width:900px){ .two-col{grid-template-columns:1fr; gap:56px;} }
-.cert-list{display:flex; flex-direction:column; gap:14px;}
+.cert-list{display:flex; flex-direction:column; gap:18px;}
 .cert-item{
   display:flex; align-items:center; gap:16px; padding:18px 20px;
 }
@@ -530,9 +572,9 @@ a:focus-visible, button:focus-visible{outline:2px solid var(--cyan); outline-off
         <a href="#contact" class="btn-ghost"><svg data-lucide="send"></svg> Get in Touch</a>
       </div>
       <div class="hero-stats">
-        <div><div class="num">3.5+</div><div class="lbl">Years at Jio Platforms</div></div>
-        <div><div class="num">30K+</div><div class="lbl">Live network instances</div></div>
-        <div><div class="num">50%</div><div class="lbl">Faster API validation</div></div>
+        <div><div class="num a-num" data-count="3.5" data-suffix="+">0</div><div class="lbl">Years at Jio Platforms</div></div>
+        <div><div class="num a-num" data-count="30" data-suffix="K+">0</div><div class="lbl">Live network instances</div></div>
+        <div><div class="num a-num" data-count="50" data-suffix="%">0</div><div class="lbl">Faster API validation</div></div>
       </div>
     </div>
     <div class="hero-panel">
